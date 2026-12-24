@@ -1,0 +1,300 @@
+{
+  "config": {
+    "obs_dim": 72,
+    "num_actions": 4,
+    "hidden_dims": [
+      256,
+      256
+    ],
+    "lr": 0.0001,
+    "gamma": 0.99,
+    "batch_size": 128,
+    "buffer_capacity": 100000,
+    "min_buffer_size": 2000,
+    "target_update_every": 2000,
+    "train_every": 4,
+    "epsilon_start": 1.0,
+    "epsilon_end": 0.05,
+    "epsilon_decay_steps": 150000,
+    "grad_clip_norm": 10.0,
+    "double_dqn": false,
+    "seed": 1001
+  },
+  "metadata": {
+    "mode": "selfplay",
+    "num_hands": 100000,
+    "fixed_opponents": [],
+    "snapshot_interval": 5000,
+    "pool_mode": "mixed",
+    "p_latest": 0.5,
+    "opponent_switch_every": 250,
+    "opponent_epsilon": 0.05,
+    "max_pool_size": 20,
+    "num_snapshots_saved": 20,
+    "val_seeds": [
+      101,
+      203
+    ],
+    "val_hands_per_seat": 500,
+    "best_val_avg_bb_per_100": 78.5,
+    "best_val_hand": 70000,
+    "elapsed_sec": 278.37,
+    "rlcard_version": "1.2.0",
+    "torch_version": "2.15.0+cpu",
+    "numpy_version": "2.5.5"
+  },
+  "snapshot_files": [
+    "models/selfplay_snapshots/snapshot_005000.pt",
+    "models/selfplay_snapshots/snapshot_010000.pt",
+    "models/selfplay_snapshots/snapshot_015000.pt",
+    "models/selfplay_snapshots/snapshot_020000.pt",
+    "models/selfplay_snapshots/snapshot_025000.pt",
+    "models/selfplay_snapshots/snapshot_030000.pt",
+    "models/selfplay_snapshots/snapshot_035000.pt",
+    "models/selfplay_snapshots/snapshot_040000.pt",
+    "models/selfplay_snapshots/snapshot_045000.pt",
+    "models/selfplay_snapshots/snapshot_050000.pt",
+    "models/selfplay_snapshots/snapshot_055000.pt",
+    "models/selfplay_snapshots/snapshot_060000.pt",
+    "models/selfplay_snapshots/snapshot_065000.pt",
+    "models/selfplay_snapshots/snapshot_070000.pt",
+    "models/selfplay_snapshots/snapshot_075000.pt",
+    "models/selfplay_snapshots/snapshot_080000.pt",
+    "models/selfplay_snapshots/snapshot_085000.pt",
+    "models/selfplay_snapshots/snapshot_090000.pt",
+    "models/selfplay_snapshots/snapshot_095000.pt",
+    "models/selfplay_snapshots/snapshot_100000.pt"
+  ],
+  "history": [
+    {
+      "hand": 10000,
+      "total_steps": 21823,
+      "update_steps": 4956,
+      "epsilon": 0.8617876666666666,
+      "train_bb_per_100": -112.545,
+      "mean_loss": 0.30080059964790085,
+      "pool_size": 2,
+      "elapsed_sec": 13.91,
+      "val": {
+        "avg_bb_per_100": 51.083333333333336,
+        "by_opponent_bb_per_100": {
+          "random": 159.20000000000002,
+          "check_call": -4.7,
+          "raise_first": -1.2499999999999996
+        },
+        "by_opponent_win_rate": {
+          "random": 0.9195,
+          "check_call": 0.477,
+          "raise_first": 0.477
+        }
+      }
+    },
+    {
+      "hand": 20000,
+      "total_steps": 51508,
+      "update_steps": 12378,
+      "epsilon": 0.6737826666666666,
+      "train_bb_per_100": -172.465,
+      "mean_loss": 0.31221255375641044,
+      "pool_size": 4,
+      "elapsed_sec": 33.21,
+      "val": {
+        "avg_bb_per_100": 72.55,
+        "by_opponent_bb_per_100": {
+          "random": 205.3,
+          "check_call": 1.3,
+          "raise_first": 11.049999999999999
+        },
+        "by_opponent_win_rate": {
+          "random": 0.943,
+          "check_call": 0.477,
+          "raise_first": 0.477
+        }
+      }
+    },
+    {
+      "hand": 30000,
+      "total_steps": 86942,
+      "update_steps": 21236,
+      "epsilon": 0.44936733333333334,
+      "train_bb_per_100": -205.235,
+      "mean_loss": 0.5506830311812028,
+      "pool_size": 6,
+      "elapsed_sec": 55.43,
+      "val": {
+        "avg_bb_per_100": 74.05,
+        "by_opponent_bb_per_100": {
+          "random": 225.85,
+          "check_call": 1.1,
+          "raise_first": -4.799999999999999
+        },
+        "by_opponent_win_rate": {
+          "random": 0.944,
+          "check_call": 0.477,
+          "raise_first": 0.477
+        }
+      }
+    },
+    {
+      "hand": 40000,
+      "total_steps": 130372,
+      "update_steps": 32094,
+      "epsilon": 0.17431066666666672,
+      "train_bb_per_100": -167.075,
+      "mean_loss": 1.0271554156852418,
+      "pool_size": 8,
+      "elapsed_sec": 82.15,
+      "val": {
+        "avg_bb_per_100": 47.16666666666668,
+        "by_opponent_bb_per_100": {
+          "random": 218.85000000000002,
+          "check_call": -79.6,
+          "raise_first": 2.25
+        },
+        "by_opponent_win_rate": {
+          "random": 0.9415,
+          "check_call": 0.26749999999999996,
+          "raise_first": 0.477
+        }
+      }
+    },
+    {
+      "hand": 50000,
+      "total_steps": 187393,
+      "update_steps": 46349,
+      "epsilon": 0.050000000000000044,
+      "train_bb_per_100": -8.57,
+      "mean_loss": 1.7105215103197249,
+      "pool_size": 10,
+      "elapsed_sec": 116.62,
+      "val": {
+        "avg_bb_per_100": 72.79166666666667,
+        "by_opponent_bb_per_100": {
+          "random": 210.47500000000002,
+          "check_call": -8.875,
+          "raise_first": 16.775
+        },
+        "by_opponent_win_rate": {
+          "random": 0.8505,
+          "check_call": 0.365,
+          "raise_first": 0.4355
+        }
+      }
+    },
+    {
+      "hand": 60000,
+      "total_steps": 245262,
+      "update_steps": 60816,
+      "epsilon": 0.050000000000000044,
+      "train_bb_per_100": -1.11,
+      "mean_loss": 2.279137266949545,
+      "pool_size": 12,
+      "elapsed_sec": 151.66,
+      "val": {
+        "avg_bb_per_100": 57.86666666666666,
+        "by_opponent_bb_per_100": {
+          "random": 204.45,
+          "check_call": -28.35,
+          "raise_first": -2.5
+        },
+        "by_opponent_win_rate": {
+          "random": 0.9305000000000001,
+          "check_call": 0.3645,
+          "raise_first": 0.4625
+        }
+      }
+    },
+    {
+      "hand": 70000,
+      "total_steps": 308814,
+      "update_steps": 76704,
+      "epsilon": 0.050000000000000044,
+      "train_bb_per_100": -8.955,
+      "mean_loss": 2.5817762533838655,
+      "pool_size": 14,
+      "elapsed_sec": 189.52,
+      "val": {
+        "avg_bb_per_100": 78.5,
+        "by_opponent_bb_per_100": {
+          "random": 224.29999999999998,
+          "check_call": -6.9,
+          "raise_first": 18.1
+        },
+        "by_opponent_win_rate": {
+          "random": 0.912,
+          "check_call": 0.4225,
+          "raise_first": 0.446
+        }
+      }
+    },
+    {
+      "hand": 80000,
+      "total_steps": 363105,
+      "update_steps": 90277,
+      "epsilon": 0.050000000000000044,
+      "train_bb_per_100": -16.75,
+      "mean_loss": 2.6035160495354326,
+      "pool_size": 16,
+      "elapsed_sec": 222.46,
+      "val": {
+        "avg_bb_per_100": 71.06666666666666,
+        "by_opponent_bb_per_100": {
+          "random": 181.95,
+          "check_call": 0.95,
+          "raise_first": 30.299999999999997
+        },
+        "by_opponent_win_rate": {
+          "random": 0.8494999999999999,
+          "check_call": 0.404,
+          "raise_first": 0.393
+        }
+      }
+    },
+    {
+      "hand": 90000,
+      "total_steps": 408997,
+      "update_steps": 101750,
+      "epsilon": 0.050000000000000044,
+      "train_bb_per_100": -13.139999999999999,
+      "mean_loss": 2.415757006290931,
+      "pool_size": 18,
+      "elapsed_sec": 250.66,
+      "val": {
+        "avg_bb_per_100": 69.54166666666667,
+        "by_opponent_bb_per_100": {
+          "random": 179.475,
+          "check_call": -8.925,
+          "raise_first": 38.075
+        },
+        "by_opponent_win_rate": {
+          "random": 0.874,
+          "check_call": 0.387,
+          "raise_first": 0.4245
+        }
+      }
+    },
+    {
+      "hand": 100000,
+      "total_steps": 454522,
+      "update_steps": 113131,
+      "epsilon": 0.050000000000000044,
+      "train_bb_per_100": -10.514999999999999,
+      "mean_loss": 2.0001532593895037,
+      "pool_size": 20,
+      "elapsed_sec": 278.37,
+      "val": {
+        "avg_bb_per_100": 66.54166666666667,
+        "by_opponent_bb_per_100": {
+          "random": 157.875,
+          "check_call": -13.075,
+          "raise_first": 54.825
+        },
+        "by_opponent_win_rate": {
+          "random": 0.832,
+          "check_call": 0.369,
+          "raise_first": 0.4105
+        }
+      }
+    }
+  ]
+}

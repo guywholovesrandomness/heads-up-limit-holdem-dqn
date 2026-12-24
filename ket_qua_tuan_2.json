@@ -1,0 +1,690 @@
+{
+  "rlcard_version": "1.2.0",
+  "numpy_version": "2.5.5",
+  "torch_version": "2.15.0+cpu",
+  "hands_per_seat_per_seed": 1000,
+  "seeds": [
+    11,
+    29,
+    47
+  ],
+  "chip_conversion": "1 BB = 2 chips; RLCard payoffs are directly in BB; BB/100 = 100 * mean(payoffs)",
+  "models": {
+    "dqn_fixed": {
+      "path": "models/dqn_fixed.pt",
+      "metadata": {
+        "mode": "fixed",
+        "num_hands": 100000,
+        "fixed_opponents": [
+          "random",
+          "check_call",
+          "raise_first"
+        ],
+        "snapshot_interval": null,
+        "pool_mode": null,
+        "p_latest": null,
+        "opponent_switch_every": null,
+        "opponent_epsilon": null,
+        "max_pool_size": null,
+        "num_snapshots_saved": 0,
+        "val_seeds": [
+          101,
+          203
+        ],
+        "val_hands_per_seat": 500,
+        "best_val_avg_bb_per_100": 82.85,
+        "best_val_hand": 100000,
+        "elapsed_sec": 524.53,
+        "rlcard_version": "1.2.0",
+        "torch_version": "2.15.0+cpu",
+        "numpy_version": "2.5.5"
+      }
+    },
+    "dqn_selfplay": {
+      "path": "models/dqn_selfplay.pt",
+      "metadata": {
+        "mode": "selfplay",
+        "num_hands": 100000,
+        "fixed_opponents": [],
+        "snapshot_interval": 5000,
+        "pool_mode": "mixed",
+        "p_latest": 0.5,
+        "opponent_switch_every": 250,
+        "opponent_epsilon": 0.05,
+        "max_pool_size": 20,
+        "num_snapshots_saved": 20,
+        "val_seeds": [
+          101,
+          203
+        ],
+        "val_hands_per_seat": 500,
+        "best_val_avg_bb_per_100": 78.5,
+        "best_val_hand": 70000,
+        "elapsed_sec": 278.37,
+        "rlcard_version": "1.2.0",
+        "torch_version": "2.15.0+cpu",
+        "numpy_version": "2.5.5"
+      }
+    }
+  },
+  "dqn_fixed_vs_baselines": [
+    {
+      "agent": "dqn_fixed",
+      "opponent": "random",
+      "hands": 6000,
+      "bb_per_100_mean": 231.08333333333331,
+      "bb_per_100_sample_sd": 7.726348318147032,
+      "win_rate_mean": 0.9516666666666667,
+      "runs": [
+        {
+          "seed": 11,
+          "hands": 2000,
+          "wins": 1899,
+          "ties": 3,
+          "losses": 98,
+          "net_bb": 4625.0,
+          "bb_per_100": 231.25,
+          "win_rate": 0.9495,
+          "action_counts": {
+            "call": 938,
+            "raise": 2762,
+            "fold": 25,
+            "check": 602
+          },
+          "action_rates": {
+            "call": 0.21677836838456205,
+            "raise": 0.638317541021493,
+            "fold": 0.005777675063554426,
+            "check": 0.13912641553039057
+          }
+        },
+        {
+          "seed": 29,
+          "hands": 2000,
+          "wins": 1899,
+          "ties": 1,
+          "losses": 100,
+          "net_bb": 4465.5,
+          "bb_per_100": 223.27499999999998,
+          "win_rate": 0.9495,
+          "action_counts": {
+            "call": 935,
+            "raise": 2621,
+            "fold": 35,
+            "check": 620
+          },
+          "action_rates": {
+            "call": 0.22203752077891237,
+            "raise": 0.6224174780337212,
+            "fold": 0.008311564948943244,
+            "check": 0.14723343623842317
+          }
+        },
+        {
+          "seed": 47,
+          "hands": 2000,
+          "wins": 1912,
+          "ties": 3,
+          "losses": 85,
+          "net_bb": 4774.5,
+          "bb_per_100": 238.725,
+          "win_rate": 0.956,
+          "action_counts": {
+            "call": 912,
+            "raise": 2753,
+            "fold": 25,
+            "check": 621
+          },
+          "action_rates": {
+            "call": 0.2115518441196938,
+            "raise": 0.6385989329621897,
+            "fold": 0.005799118533982834,
+            "check": 0.1440501043841336
+          }
+        }
+      ],
+      "action_counts": {
+        "call": 2785,
+        "raise": 8136,
+        "fold": 85,
+        "check": 1843
+      },
+      "action_rates": {
+        "call": 0.21674838508833372,
+        "raise": 0.633201027317301,
+        "fold": 0.006615300801618803,
+        "check": 0.14343528679274653
+      }
+    },
+    {
+      "agent": "dqn_fixed",
+      "opponent": "check_call",
+      "hands": 6000,
+      "bb_per_100_mean": 9.883333333333333,
+      "bb_per_100_sample_sd": 8.121319679296791,
+      "win_rate_mean": 0.452,
+      "runs": [
+        {
+          "seed": 11,
+          "hands": 2000,
+          "wins": 910,
+          "ties": 65,
+          "losses": 1025,
+          "net_bb": 86.0,
+          "bb_per_100": 4.3,
+          "win_rate": 0.455,
+          "action_counts": {
+            "call": 201,
+            "raise": 5666,
+            "fold": 129,
+            "check": 1858
+          },
+          "action_rates": {
+            "call": 0.02559205500381971,
+            "raise": 0.7214158390628979,
+            "fold": 0.016424751718869365,
+            "check": 0.23656735421441305
+          }
+        },
+        {
+          "seed": 29,
+          "hands": 2000,
+          "wins": 896,
+          "ties": 98,
+          "losses": 1006,
+          "net_bb": 384.0,
+          "bb_per_100": 19.2,
+          "win_rate": 0.448,
+          "action_counts": {
+            "call": 206,
+            "raise": 5588,
+            "fold": 155,
+            "check": 1871
+          },
+          "action_rates": {
+            "call": 0.026342710997442457,
+            "raise": 0.7145780051150895,
+            "fold": 0.019820971867007674,
+            "check": 0.23925831202046036
+          }
+        },
+        {
+          "seed": 47,
+          "hands": 2000,
+          "wins": 906,
+          "ties": 79,
+          "losses": 1015,
+          "net_bb": 123.0,
+          "bb_per_100": 6.15,
+          "win_rate": 0.453,
+          "action_counts": {
+            "call": 178,
+            "raise": 5723,
+            "fold": 134,
+            "check": 1830
+          },
+          "action_rates": {
+            "call": 0.02263191354100445,
+            "raise": 0.7276541640178004,
+            "fold": 0.017037507946598855,
+            "check": 0.2326764144945963
+          }
+        }
+      ],
+      "action_counts": {
+        "call": 585,
+        "raise": 16977,
+        "fold": 418,
+        "check": 5559
+      },
+      "action_rates": {
+        "call": 0.024852372658141806,
+        "raise": 0.7212285993457666,
+        "fold": 0.01775776371128765,
+        "check": 0.23616126428480394
+      }
+    },
+    {
+      "agent": "dqn_fixed",
+      "opponent": "raise_first",
+      "hands": 6000,
+      "bb_per_100_mean": 2.283333333333333,
+      "bb_per_100_sample_sd": 3.312602199681292,
+      "win_rate_mean": 0.442,
+      "runs": [
+        {
+          "seed": 11,
+          "hands": 2000,
+          "wins": 893,
+          "ties": 66,
+          "losses": 1041,
+          "net_bb": 39.0,
+          "bb_per_100": 1.95,
+          "win_rate": 0.4465,
+          "action_counts": {
+            "call": 4118,
+            "raise": 11287,
+            "fold": 169,
+            "check": 1669
+          },
+          "action_rates": {
+            "call": 0.23882155077422723,
+            "raise": 0.6545844690599084,
+            "fold": 0.009801078698602332,
+            "check": 0.09679290146726208
+          }
+        },
+        {
+          "seed": 29,
+          "hands": 2000,
+          "wins": 873,
+          "ties": 94,
+          "losses": 1033,
+          "net_bb": -17.0,
+          "bb_per_100": -0.8500000000000001,
+          "win_rate": 0.4365,
+          "action_counts": {
+            "call": 4124,
+            "raise": 11297,
+            "fold": 184,
+            "check": 1651
+          },
+          "action_rates": {
+            "call": 0.23898933704218822,
+            "raise": 0.6546708391284191,
+            "fold": 0.010662957811775614,
+            "check": 0.09567686601761706
+          }
+        },
+        {
+          "seed": 47,
+          "hands": 2000,
+          "wins": 886,
+          "ties": 80,
+          "losses": 1034,
+          "net_bb": 115.0,
+          "bb_per_100": 5.75,
+          "win_rate": 0.443,
+          "action_counts": {
+            "call": 4143,
+            "raise": 11189,
+            "fold": 177,
+            "check": 1641
+          },
+          "action_rates": {
+            "call": 0.24157434402332362,
+            "raise": 0.6524198250728863,
+            "fold": 0.010320699708454811,
+            "check": 0.09568513119533528
+          }
+        }
+      ],
+      "action_counts": {
+        "call": 12385,
+        "raise": 33773,
+        "fold": 530,
+        "check": 4961
+      },
+      "action_rates": {
+        "call": 0.23979167070030397,
+        "raise": 0.6538945574938527,
+        "fold": 0.010261573312164804,
+        "check": 0.09605219849367848
+      }
+    }
+  ],
+  "dqn_selfplay_vs_baselines": [
+    {
+      "agent": "dqn_selfplay",
+      "opponent": "random",
+      "hands": 6000,
+      "bb_per_100_mean": 166.85833333333332,
+      "bb_per_100_sample_sd": 6.354984919992606,
+      "win_rate_mean": 0.8455,
+      "runs": [
+        {
+          "seed": 11,
+          "hands": 2000,
+          "wins": 1680,
+          "ties": 3,
+          "losses": 317,
+          "net_bb": 3425.5,
+          "bb_per_100": 171.275,
+          "win_rate": 0.84,
+          "action_counts": {
+            "call": 994,
+            "raise": 1892,
+            "fold": 271,
+            "check": 672
+          },
+          "action_rates": {
+            "call": 0.2595978062157221,
+            "raise": 0.4941237921128232,
+            "fold": 0.07077565944110734,
+            "check": 0.17550274223034734
+          }
+        },
+        {
+          "seed": 29,
+          "hands": 2000,
+          "wins": 1703,
+          "ties": 3,
+          "losses": 294,
+          "net_bb": 3394.5,
+          "bb_per_100": 169.725,
+          "win_rate": 0.8515,
+          "action_counts": {
+            "call": 942,
+            "raise": 1897,
+            "fold": 251,
+            "check": 694
+          },
+          "action_rates": {
+            "call": 0.2489429175475687,
+            "raise": 0.5013213530655392,
+            "fold": 0.06633192389006343,
+            "check": 0.18340380549682875
+          }
+        },
+        {
+          "seed": 47,
+          "hands": 2000,
+          "wins": 1690,
+          "ties": 7,
+          "losses": 303,
+          "net_bb": 3191.5,
+          "bb_per_100": 159.575,
+          "win_rate": 0.845,
+          "action_counts": {
+            "call": 1000,
+            "raise": 1947,
+            "fold": 247,
+            "check": 694
+          },
+          "action_rates": {
+            "call": 0.257201646090535,
+            "raise": 0.5007716049382716,
+            "fold": 0.06352880658436214,
+            "check": 0.17849794238683128
+          }
+        }
+      ],
+      "action_counts": {
+        "call": 2936,
+        "raise": 5736,
+        "fold": 769,
+        "check": 2060
+      },
+      "action_rates": {
+        "call": 0.25528214937831495,
+        "raise": 0.4987392400660812,
+        "fold": 0.06686375097817582,
+        "check": 0.17911485957742804
+      }
+    },
+    {
+      "agent": "dqn_selfplay",
+      "opponent": "check_call",
+      "hands": 6000,
+      "bb_per_100_mean": -12.141666666666667,
+      "bb_per_100_sample_sd": 4.281233272473404,
+      "win_rate_mean": 0.38216666666666665,
+      "runs": [
+        {
+          "seed": 11,
+          "hands": 2000,
+          "wins": 769,
+          "ties": 58,
+          "losses": 1173,
+          "net_bb": -237.5,
+          "bb_per_100": -11.875,
+          "win_rate": 0.3845,
+          "action_counts": {
+            "call": 432,
+            "raise": 2174,
+            "fold": 530,
+            "check": 3884
+          },
+          "action_rates": {
+            "call": 0.06153846153846154,
+            "raise": 0.30968660968660966,
+            "fold": 0.0754985754985755,
+            "check": 0.5532763532763533
+          }
+        },
+        {
+          "seed": 29,
+          "hands": 2000,
+          "wins": 778,
+          "ties": 81,
+          "losses": 1141,
+          "net_bb": -160.0,
+          "bb_per_100": -8.0,
+          "win_rate": 0.389,
+          "action_counts": {
+            "call": 427,
+            "raise": 2223,
+            "fold": 481,
+            "check": 3961
+          },
+          "action_rates": {
+            "call": 0.06020868584320361,
+            "raise": 0.3134517766497462,
+            "fold": 0.06782289904117315,
+            "check": 0.5585166384658771
+          }
+        },
+        {
+          "seed": 47,
+          "hands": 2000,
+          "wins": 746,
+          "ties": 72,
+          "losses": 1182,
+          "net_bb": -331.0,
+          "bb_per_100": -16.55,
+          "win_rate": 0.373,
+          "action_counts": {
+            "call": 447,
+            "raise": 2211,
+            "fold": 498,
+            "check": 3947
+          },
+          "action_rates": {
+            "call": 0.062931155849641,
+            "raise": 0.3112769252428551,
+            "fold": 0.07011122061100944,
+            "check": 0.5556806982964945
+          }
+        }
+      ],
+      "action_counts": {
+        "call": 1306,
+        "raise": 6608,
+        "fold": 1509,
+        "check": 11792
+      },
+      "action_rates": {
+        "call": 0.06156021682771624,
+        "raise": 0.3114777280226255,
+        "fold": 0.07112891821824181,
+        "check": 0.5558331369314164
+      }
+    },
+    {
+      "agent": "dqn_selfplay",
+      "opponent": "raise_first",
+      "hands": 6000,
+      "bb_per_100_mean": 56.508333333333326,
+      "bb_per_100_sample_sd": 27.003082385782058,
+      "win_rate_mean": 0.41483333333333333,
+      "runs": [
+        {
+          "seed": 11,
+          "hands": 2000,
+          "wins": 826,
+          "ties": 59,
+          "losses": 1115,
+          "net_bb": 1069.5,
+          "bb_per_100": 53.474999999999994,
+          "win_rate": 0.413,
+          "action_counts": {
+            "call": 4365,
+            "raise": 9574,
+            "fold": 351,
+            "check": 1425
+          },
+          "action_rates": {
+            "call": 0.27776010181355393,
+            "raise": 0.6092268533248488,
+            "fold": 0.022335348393254854,
+            "check": 0.09067769646834235
+          }
+        },
+        {
+          "seed": 29,
+          "hands": 2000,
+          "wins": 843,
+          "ties": 79,
+          "losses": 1078,
+          "net_bb": 1698.0,
+          "bb_per_100": 84.89999999999999,
+          "win_rate": 0.4215,
+          "action_counts": {
+            "call": 4397,
+            "raise": 9841,
+            "fold": 321,
+            "check": 1437
+          },
+          "action_rates": {
+            "call": 0.2748812203050763,
+            "raise": 0.615216304076019,
+            "fold": 0.020067516879219805,
+            "check": 0.08983495873968492
+          }
+        },
+        {
+          "seed": 47,
+          "hands": 2000,
+          "wins": 820,
+          "ties": 70,
+          "losses": 1110,
+          "net_bb": 623.0,
+          "bb_per_100": 31.15,
+          "win_rate": 0.41,
+          "action_counts": {
+            "call": 4420,
+            "raise": 9630,
+            "fold": 339,
+            "check": 1433
+          },
+          "action_rates": {
+            "call": 0.279357856149665,
+            "raise": 0.608646188850967,
+            "fold": 0.02142586272279105,
+            "check": 0.09057009227657692
+          }
+        }
+      ],
+      "action_counts": {
+        "call": 13182,
+        "raise": 29045,
+        "fold": 1011,
+        "check": 4295
+      },
+      "action_rates": {
+        "call": 0.27732312288304967,
+        "raise": 0.6110491658426778,
+        "fold": 0.021269433866997665,
+        "check": 0.09035827740727495
+      }
+    }
+  ],
+  "head_to_head": {
+    "agent": "dqn_selfplay",
+    "opponent": "dqn_fixed",
+    "hands": 6000,
+    "bb_per_100_mean": 0.35833333333333356,
+    "bb_per_100_sample_sd": 9.30303489907102,
+    "win_rate_mean": 0.42683333333333334,
+    "runs": [
+      {
+        "seed": 11,
+        "hands": 2000,
+        "wins": 854,
+        "ties": 53,
+        "losses": 1093,
+        "net_bb": -9.5,
+        "bb_per_100": -0.475,
+        "win_rate": 0.427,
+        "action_counts": {
+          "call": 2773,
+          "raise": 4418,
+          "fold": 411,
+          "check": 3063
+        },
+        "action_rates": {
+          "call": 0.26000937646507266,
+          "raise": 0.41425222691045477,
+          "fold": 0.038537271448663854,
+          "check": 0.2872011251758087
+        }
+      },
+      {
+        "seed": 29,
+        "hands": 2000,
+        "wins": 866,
+        "ties": 75,
+        "losses": 1059,
+        "net_bb": 201.0,
+        "bb_per_100": 10.05,
+        "win_rate": 0.433,
+        "action_counts": {
+          "call": 2777,
+          "raise": 4593,
+          "fold": 388,
+          "check": 3022
+        },
+        "action_rates": {
+          "call": 0.2576066790352505,
+          "raise": 0.42606679035250467,
+          "fold": 0.03599257884972171,
+          "check": 0.2803339517625232
+        }
+      },
+      {
+        "seed": 47,
+        "hands": 2000,
+        "wins": 841,
+        "ties": 66,
+        "losses": 1093,
+        "net_bb": -170.0,
+        "bb_per_100": -8.5,
+        "win_rate": 0.4205,
+        "action_counts": {
+          "call": 2792,
+          "raise": 4378,
+          "fold": 399,
+          "check": 3069
+        },
+        "action_rates": {
+          "call": 0.262455348749765,
+          "raise": 0.4115435232186501,
+          "fold": 0.03750705019740553,
+          "check": 0.28849407783417935
+        }
+      }
+    ],
+    "action_counts": {
+      "call": 8342,
+      "raise": 13389,
+      "fold": 1198,
+      "check": 9154
+    },
+    "action_rates": {
+      "call": 0.2600130910451018,
+      "raise": 0.4173238163513387,
+      "fold": 0.03734064769504099,
+      "check": 0.28532244490851855
+    }
+  }
+}
