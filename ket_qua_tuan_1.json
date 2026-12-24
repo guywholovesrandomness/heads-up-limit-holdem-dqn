@@ -1,0 +1,132 @@
+{
+  "rlcard_version": "1.2.0",
+  "numpy_version": "1.26.4",
+  "hands_per_seat_per_seed": 1000,
+  "seeds": [
+    11,
+    29,
+    47
+  ],
+  "matches": [
+    {
+      "agent": "random",
+      "opponent": "check_call",
+      "hands": 6000,
+      "bb_per_100_mean": -114.9,
+      "bb_per_100_sample_sd": 7.2517670260426845,
+      "win_rate_mean": 0.09816666666666667,
+      "runs": [
+        {
+          "seed": 11,
+          "hands": 2000,
+          "wins": 218,
+          "ties": 18,
+          "losses": 1764,
+          "net_bb": -2148.0,
+          "bb_per_100": -107.4,
+          "win_rate": 0.109
+        },
+        {
+          "seed": 29,
+          "hands": 2000,
+          "wins": 178,
+          "ties": 23,
+          "losses": 1799,
+          "net_bb": -2437.5,
+          "bb_per_100": -121.875,
+          "win_rate": 0.089
+        },
+        {
+          "seed": 47,
+          "hands": 2000,
+          "wins": 193,
+          "ties": 25,
+          "losses": 1782,
+          "net_bb": -2308.5,
+          "bb_per_100": -115.425,
+          "win_rate": 0.0965
+        }
+      ]
+    },
+    {
+      "agent": "random",
+      "opponent": "raise_first",
+      "hands": 6000,
+      "bb_per_100_mean": -286.5,
+      "bb_per_100_sample_sd": 16.4843296800325,
+      "win_rate_mean": 0.019833333333333335,
+      "runs": [
+        {
+          "seed": 11,
+          "hands": 2000,
+          "wins": 34,
+          "ties": 4,
+          "losses": 1962,
+          "net_bb": -5488.0,
+          "bb_per_100": -274.40000000000003,
+          "win_rate": 0.017
+        },
+        {
+          "seed": 29,
+          "hands": 2000,
+          "wins": 38,
+          "ties": 1,
+          "losses": 1961,
+          "net_bb": -6105.5,
+          "bb_per_100": -305.27500000000003,
+          "win_rate": 0.019
+        },
+        {
+          "seed": 47,
+          "hands": 2000,
+          "wins": 47,
+          "ties": 1,
+          "losses": 1952,
+          "net_bb": -5596.5,
+          "bb_per_100": -279.825,
+          "win_rate": 0.0235
+        }
+      ]
+    },
+    {
+      "agent": "check_call",
+      "opponent": "raise_first",
+      "hands": 6000,
+      "bb_per_100_mean": 0.0,
+      "bb_per_100_sample_sd": 0.0,
+      "win_rate_mean": 0.47866666666666663,
+      "runs": [
+        {
+          "seed": 11,
+          "hands": 2000,
+          "wins": 964,
+          "ties": 72,
+          "losses": 964,
+          "net_bb": 0.0,
+          "bb_per_100": 0.0,
+          "win_rate": 0.482
+        },
+        {
+          "seed": 29,
+          "hands": 2000,
+          "wins": 951,
+          "ties": 98,
+          "losses": 951,
+          "net_bb": 0.0,
+          "bb_per_100": 0.0,
+          "win_rate": 0.4755
+        },
+        {
+          "seed": 47,
+          "hands": 2000,
+          "wins": 957,
+          "ties": 86,
+          "losses": 957,
+          "net_bb": 0.0,
+          "bb_per_100": 0.0,
+          "win_rate": 0.4785
+        }
+      ]
+    }
+  ]
+}
