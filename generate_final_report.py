@@ -1,6 +1,9 @@
 import json
 from pathlib import Path
+import re
 from statistics import mean
+
+from PIL import Image as PILImage
 
 from docx import Document
 from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
@@ -214,12 +217,12 @@ def build_report_data():
     ]
 
     dqn_steps_rows = [
-        ["Bước 1", "Khởi tạo trọng số online network θ ngẫu nhiên theo seed, sao chép sang target network θ_target ← θ và khởi tạo replay buffer rỗng."],
-        ["Bước 2", "Tại mỗi lượt của agent học, nhận observation s_t cùng tập legal_actions A(s_t); chọn hành động a_t theo ε-greedy đã áp dụng legal-action masking."],
-        ["Bước 3", "Thực thi a_t trên môi trường; khi đến lượt quyết định kế tiếp của agent hoặc khi ván kết thúc, lưu bộ chuyển trạng thái (s_t, a_t, r_t, s_{t+1}, mask_{t+1}, d_t) vào replay buffer."],
+        ["Bước 1", "Khởi tạo trọng số online network θ ngẫu nhiên theo seed, sao chép sang target network θ<sup>−</sup> ← θ và khởi tạo replay buffer rỗng."],
+        ["Bước 2", "Tại mỗi lượt của agent học, nhận observation s<sub>t</sub> cùng tập legal_actions A(s<sub>t</sub>); chọn hành động a<sub>t</sub> theo ε-greedy đã áp dụng legal-action masking."],
+        ["Bước 3", "Thực thi a<sub>t</sub> trên môi trường; khi đến lượt quyết định kế tiếp của agent hoặc khi ván kết thúc, lưu bộ chuyển trạng thái (s<sub>t</sub>, a<sub>t</sub>, r<sub>t</sub>, s<sub>t+1</sub>, mask<sub>t+1</sub>, d<sub>t</sub>) vào replay buffer."],
         ["Bước 4", "Khi số mẫu đạt min_buffer_size và cứ sau mỗi train_every bước, rút ngẫu nhiên một mini-batch từ replay buffer."],
-        ["Bước 5", "Tính TD target y_i (theo công thức Standard DQN hoặc Double DQN có che hành động bất hợp lệ bằng mask_{t+1}), tính Smooth L1 Loss giữa Q(s_i, a_i; θ) và y_i, áp dụng gradient clipping rồi cập nhật θ bằng Adam."],
-        ["Bước 6", "Sau mỗi target_update_every bước cập nhật gradient, đồng bộ trọng số target network θ_target ← θ; giảm dần ε theo lịch tuyến tính."],
+        ["Bước 5", "Tính TD target y<sub>i</sub> (theo công thức Standard DQN hoặc Double DQN có che hành động bất hợp lệ bằng mask<sub>t+1</sub>), tính Smooth L1 Loss giữa Q(s<sub>i</sub>, a<sub>i</sub>; θ) và y<sub>i</sub>, áp dụng gradient clipping rồi cập nhật θ bằng Adam."],
+        ["Bước 6", "Sau mỗi target_update_every bước cập nhật gradient, đồng bộ trọng số target network θ<sup>−</sup> ← θ; giảm dần ε theo lịch tuyến tính."],
     ]
 
     arch_rows = [
@@ -249,7 +252,7 @@ def build_report_data():
         ["Lịch ε-greedy", "Giảm tuyến tính từ 1,00 xuống 0,05 trong 150.000 bước quyết định"],
         ["Optimizer & Target Network", "Adam (lr = 1e-4), Smooth L1 Loss, grad_clip = 10,0; đồng bộ target mỗi 2.000 bước cập nhật"],
         ["Chế độ dqn_fixed", "Double DQN; mỗi ván chọn đều một đối thủ trong {random, check_call, raise_first}"],
-        ["Chế độ dqn_selfplay", "Standard DQN (chọn từ tuning); pool_mode = mixed (50 % snapshot mới nhất + 50 % các snapshot cũ), lưu mỗi 5.000 ván (20 snapshot), giữ đối thủ cố định 250 ván/chặng, ε_opp = 0,05"],
+        ["Chế độ dqn_selfplay", "Standard DQN (chọn từ tuning); pool_mode = mixed (50 % snapshot mới nhất + 50 % các snapshot cũ), lưu mỗi 5.000 ván (20 snapshot), giữ đối thủ cố định 250 ván/chặng, ε<sub>opp</sub> = 0,05"],
     ]
 
     seed_rows = [
@@ -471,14 +474,34 @@ def add_subhead(doc, text):
     return p
 
 
+RICH_TAG_RE = re.compile(r"(<(?:sub|sup)>.*?</(?:sub|sup)>)", re.DOTALL)
+
+
+def add_rich_runs(paragraph, text, size_pt=11.5, bold=False, italic=False, color=NAVY_RGB):
+    """Add text with native Word subscript/superscript runs parsed from <sub>/<sup> tags."""
+    for token in RICH_TAG_RE.split(str(text)):
+        if not token:
+            continue
+        if token.startswith("<sub>") and token.endswith("</sub>"):
+            r = paragraph.add_run(token[5:-6])
+            style_run(r, size_pt=size_pt, bold=bold, italic=italic, color=color)
+            r.font.subscript = True
+        elif token.startswith("<sup>") and token.endswith("</sup>"):
+            r = paragraph.add_run(token[5:-6])
+            style_run(r, size_pt=size_pt, bold=bold, italic=italic, color=color)
+            r.font.superscript = True
+        else:
+            r = paragraph.add_run(token)
+            style_run(r, size_pt=size_pt, bold=bold, italic=italic, color=color)
+
+
 def add_body(doc, text):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     p.paragraph_format.space_before = Pt(0)
     p.paragraph_format.space_after = Pt(5.5)
     p.paragraph_format.line_spacing = 1.22
-    r = p.add_run(text)
-    style_run(r, size_pt=11.5, color=NAVY_RGB)
+    add_rich_runs(p, text, size_pt=11.5, color=NAVY_RGB)
     return p
 
 
@@ -495,18 +518,30 @@ def add_bullet(doc, lead, text):
     if lead:
         r_lead = p.add_run(lead + ": ")
         style_run(r_lead, size_pt=11.2, bold=True, color=NAVY_RGB)
-    r_txt = p.add_run(text)
-    style_run(r_txt, size_pt=11.2, color=NAVY_RGB)
+    add_rich_runs(p, text, size_pt=11.2, color=NAVY_RGB)
     return p
 
 
-def add_formula(doc, text):
+def equation_display_size_cm(eq_name, scale=0.80, max_width_cm=14.4, dpi=350.0):
+    img_path = Path("figures/equations") / f"{eq_name}.png"
+    with PILImage.open(img_path) as im:
+        w_px, h_px = im.size
+    w_cm = (w_px / dpi) * 2.54 * scale
+    h_cm = (h_px / dpi) * 2.54 * scale
+    if w_cm > max_width_cm:
+        ratio = max_width_cm / w_cm
+        w_cm *= ratio
+        h_cm *= ratio
+    return img_path, w_cm, h_cm
+
+
+def add_equation_image(doc, eq_name):
+    img_path, w_cm, _ = equation_display_size_cm(eq_name)
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(3)
     p.paragraph_format.space_after = Pt(5)
-    r = p.add_run(text)
-    style_run(r, size_pt=11.0, italic=True, color=NAVY_RGB)
+    p.add_run().add_picture(str(img_path), width=Cm(w_cm))
     return p
 
 
@@ -565,8 +600,7 @@ def add_styled_table(doc, headers, rows, col_widths_cm, alignments, font_size_pt
             p.alignment = alignments[c_idx]
             p.paragraph_format.space_before = Pt(1.5)
             p.paragraph_format.space_after = Pt(1.5)
-            r = p.add_run(str(val))
-            style_run(r, size_pt=font_size_pt, bold=is_last_bold, color=NAVY_RGB)
+            add_rich_runs(p, str(val), size_pt=font_size_pt, bold=is_last_bold, color=NAVY_RGB)
 
     spacer = doc.add_paragraph()
     spacer.paragraph_format.space_before = Pt(0)
@@ -710,21 +744,22 @@ def generate_docx(data, out_path):
     add_body(
         doc,
         "Trong khuôn khổ Reinforcement Learning [5], bài toán ra quyết định tuần tự thường được mô hình hóa bằng "
-        "Markov Decision Process (MDP) — mô hình toán học gồm bộ năm thành phần ⟨S, A, P, R, γ⟩. Tại mỗi bước t, "
-        "agent quan sát trạng thái s_t thuộc tập S, chọn hành động a_t thuộc tập A theo một policy π(a | s) (quy tắc "
-        "xác định hành động cần chọn tại mỗi trạng thái), rồi môi trường chuyển sang trạng thái kế tiếp s_{t+1} theo "
-        "xác suất P(s_{t+1} | s_t, a_t) và trả về reward r_t. Mục tiêu của agent là tìm policy tối ưu nhằm cực đại hóa "
-        "giá trị kỳ vọng của return G_t — tổng reward chiết khấu tích lũy từ bước t đến cuối ván:"
+        "Markov Decision Process (MDP) — mô hình toán học gồm bộ năm thành phần (S, A, P, R, γ). Tại mỗi bước t, "
+        "agent quan sát trạng thái s<sub>t</sub> thuộc tập S, chọn hành động a<sub>t</sub> thuộc tập A theo một policy "
+        "π(a | s) (quy tắc xác định hành động cần chọn tại mỗi trạng thái), rồi môi trường chuyển sang trạng thái kế "
+        "tiếp s<sub>t+1</sub> theo xác suất P(s<sub>t+1</sub> | s<sub>t</sub>, a<sub>t</sub>) và trả về reward "
+        "r<sub>t</sub>. Mục tiêu của agent là tìm policy tối ưu nhằm cực đại hóa giá trị kỳ vọng của return "
+        "G<sub>t</sub> — tổng reward chiết khấu tích lũy từ bước t đến cuối ván:"
     )
-    add_formula(doc, "G_t = r_t + γ · r_{t+1} + γ² · r_{t+2} + ... = Σ_{k=0}^{T−t−1} γ^k · r_{t+k}")
+    add_equation_image(doc, "eq_return")
     add_body(
         doc,
         "Trong đó γ thuộc [0, 1) là discount factor — tham số quyết định mức độ ưu tiên phần thưởng tương lai so với "
         "phần thưởng tức thời. Riêng với Poker, trò chơi thuộc lớp zero-sum Imperfect-Information Game (tổng thắng thua "
         "của hai người bằng 0 và bài đối thủ bị che khuất). Khi nhìn từ góc độ một agent đang đối đầu với đối thủ cố "
         "định theo từng chặng, bài toán trở thành POMDP — dạng mở rộng của MDP trong đó agent không nhận trực tiếp "
-        "trạng thái đầy đủ mà chỉ nhận observation s_t chứa thông tin hợp lệ của riêng mình. Bảng 2.1 trình bày ánh xạ "
-        "cụ thể của bài toán trên môi trường RLCard 1.2.0 [1, 6]."
+        "trạng thái đầy đủ mà chỉ nhận observation s<sub>t</sub> chứa thông tin hợp lệ của riêng mình. Bảng 2.1 trình "
+        "bày ánh xạ cụ thể của bài toán trên môi trường RLCard 1.2.0 [1, 6]."
     )
     add_styled_table(
         doc,
@@ -739,33 +774,34 @@ def generate_docx(data, out_path):
     add_subhead(doc, "2.3. Value-based RL và thuật toán Q-Learning")
     add_body(
         doc,
-        "Nhóm thuật toán Value-based RL giải bài toán tối ưu thông qua việc ước lượng action-value function Q^π(s, a) "
-        "— kỳ vọng return khi đứng ở trạng thái s, thực hiện hành động a rồi sau đó tuân theo policy π:"
+        "Nhóm thuật toán Value-based RL giải bài toán tối ưu thông qua việc ước lượng action-value function "
+        "Q<sup>π</sup>(s, a) — kỳ vọng return khi đứng ở trạng thái s, thực hiện hành động a rồi sau đó tuân theo "
+        "policy π:"
     )
-    add_formula(doc, "Q^π(s, a) = E_π [ G_t | s_t = s, a_t = a ]")
+    add_equation_image(doc, "eq_q_pi")
     add_body(
         doc,
-        "Hàm giá trị tối ưu Q*(s, a) = max_π Q^π(s, a) thỏa mãn Bellman Optimality Equation — phương trình đệ quy liên "
-        "hệ giá trị hiện tại với giá trị tốt nhất của trạng thái kế tiếp:"
+        "Hàm giá trị tối ưu Q*(s, a) thỏa mãn Bellman Optimality Equation — phương trình đệ quy liên hệ giá trị hiện "
+        "tại với giá trị tốt nhất của trạng thái kế tiếp:"
     )
-    add_formula(doc, "Q*(s, a) = E [ r_t + γ · max_{a'} Q*(s_{t+1}, a') | s_t = s, a_t = a ]")
+    add_equation_image(doc, "eq_bellman")
     add_body(
         doc,
         "Q-Learning là thuật toán nền tảng thuộc nhóm off-policy Temporal-Difference (TD) learning — cho phép học trực "
         "tiếp Q* từ dữ liệu tương tác mà không cần biết trước mô hình xác suất chuyển trạng thái P, ngay cả khi dữ liệu "
         "được thu thập bởi một policy thăm dò khác. Ở dạng tabular Q-Learning (lưu bảng Q rời rạc), sau mỗi bước "
-        "(s_t, a_t, r_t, s_{t+1}), giá trị Q được cập nhật bằng quy tắc:"
+        "(s<sub>t</sub>, a<sub>t</sub>, r<sub>t</sub>, s<sub>t+1</sub>), giá trị Q được cập nhật bằng quy tắc:"
     )
-    add_formula(doc, "Q(s_t, a_t) ← Q(s_t, a_t) + α · [ r_t + γ · max_{a'} Q(s_{t+1}, a') − Q(s_t, a_t) ]")
+    add_equation_image(doc, "eq_qlearning")
     add_body(
         doc,
-        "Trong đó α là learning rate — bước nhảy điều chỉnh tốc độ cập nhật, còn đại lượng δ_t = r_t + γ max_{a'} "
-        "Q(s_{t+1}, a') − Q(s_t, a_t) gọi là TD error — sai lệch giữa ước lượng đích mới quan sát và ước lượng hiện "
-        "tại. Để tránh kẹt ở chiến lược tối ưu cục bộ, Q-Learning dùng ε-greedy policy nhằm cân bằng giữa exploration "
-        "(chọn ngẫu nhiên hành động hợp lệ với xác suất ε để thăm dò trạng thái chưa biết) và exploitation (chọn hành "
-        "động có Q lớn nhất với xác suất 1 − ε). Trong Poker, tổ hợp 2 lá bài riêng, 5 lá bài chung và lịch sử cược "
-        "tạo ra không gian trạng thái quá lớn khiến tabular Q-Learning không thể lưu trữ hay hội tụ, vì vậy cần dùng "
-        "mạng nơ-ron sâu để xấp xỉ hàm Q."
+        "Trong đó α là learning rate — bước nhảy điều chỉnh tốc độ cập nhật, còn đại lượng nằm trong ngoặc vuông là "
+        "TD error δ<sub>t</sub> — sai lệch giữa ước lượng đích mới quan sát và ước lượng hiện tại. Để tránh kẹt ở "
+        "chiến lược tối ưu cục bộ, Q-Learning dùng ε-greedy policy nhằm cân bằng giữa exploration (chọn ngẫu nhiên "
+        "hành động hợp lệ với xác suất ε để thăm dò trạng thái chưa biết) và exploitation (chọn hành động có Q lớn nhất "
+        "với xác suất 1 − ε). Trong Poker, tổ hợp 2 lá bài riêng, 5 lá bài chung và lịch sử cược tạo ra không gian "
+        "trạng thái quá lớn khiến tabular Q-Learning không thể lưu trữ hay hội tụ, vì vậy cần dùng mạng nơ-ron sâu để "
+        "xấp xỉ hàm Q."
     )
 
     add_subhead(doc, "2.4. Deep Q-Network (DQN) và Double DQN có legal-action masking")
@@ -779,17 +815,17 @@ def generate_docx(data, out_path):
     add_bullet(
         doc,
         "Experience Replay",
-        "Mọi mẫu chuyển trạng thái (s_t, a_t, r_t, s_{t+1}, mask_{t+1}, d_t) được lưu vào một replay buffer dạng hàng đợi vòng. Khi huấn luyện, thuật toán rút ngẫu nhiên các mini-batch độc lập nhằm phá vỡ tương quan thời gian giữa các nước đi liên tiếp và tái sử dụng nhiều lần mỗi ván đấu."
+        "Mọi mẫu chuyển trạng thái (s<sub>t</sub>, a<sub>t</sub>, r<sub>t</sub>, s<sub>t+1</sub>, mask<sub>t+1</sub>, d<sub>t</sub>) được lưu vào một replay buffer dạng hàng đợi vòng. Khi huấn luyện, thuật toán rút ngẫu nhiên các mini-batch độc lập nhằm phá vỡ tương quan thời gian giữa các nước đi liên tiếp và tái sử dụng nhiều lần mỗi ván đấu."
     )
     add_bullet(
         doc,
         "Target Network",
-        "Hệ thống duy trì thêm một bản sao chậm cập nhật Q(s, a; θ⁻) giữ cố định trọng số trong nhiều bước để tính TD target, chỉ đồng bộ θ⁻ ← θ định kỳ sau mỗi C bước cập nhật. Cơ chế này tránh hiện tượng giá trị đích dịch chuyển liên tục theo từng bước gradient."
+        "Hệ thống duy trì thêm một bản sao chậm cập nhật Q(s, a; θ<sup>−</sup>) giữ cố định trọng số trong nhiều bước để tính TD target, chỉ đồng bộ θ<sup>−</sup> ← θ định kỳ sau mỗi C bước cập nhật. Cơ chế này tránh hiện tượng giá trị đích dịch chuyển liên tục theo từng bước gradient."
     )
     add_bullet(
         doc,
         "Legal-action masking",
-        "Trong Poker, tập legal_actions A(s) thay đổi tùy tình huống (ví dụ không thể check khi đang đối mặt lệnh raise, hoặc không thể raise khi đã đạt trần 4 lần cược/vòng). Trước khi lấy argmax hay max, các hành động không thuộc A(s) bị gán giá trị −∞. Riêng tại terminal state (d_t = 1, kết thúc ván), thành phần bootstrap được đặt bằng 0 tuyệt đối."
+        "Trong Poker, tập legal_actions A(s) thay đổi tùy tình huống (ví dụ không thể check khi đang đối mặt lệnh raise, hoặc không thể raise khi đã đạt trần 4 lần cược/vòng). Trước khi lấy argmax hay max, các hành động không thuộc A(s) bị gán giá trị −∞. Riêng tại terminal state (d<sub>t</sub> = 1, kết thúc ván), thành phần bootstrap được đặt bằng 0 tuyệt đối."
     )
     add_bullet(
         doc,
@@ -800,20 +836,24 @@ def generate_docx(data, out_path):
         doc,
         "Với Standard DQN [2], hành động tham lam và TD target có legal-action masking được tính theo hai biểu thức:"
     )
-    add_formula(doc, "a* = argmax_{a ∈ A(s)} Q(s, a; θ)    (gán Q(s, a) = −∞ nếu a ∉ A(s))")
-    add_formula(doc, "y_DQN = r_t + γ · (1 − d_t) · max_{a' ∈ A(s_{t+1})} Q(s_{t+1}, a'; θ⁻)")
+    add_equation_image(doc, "eq_greedy_mask")
+    add_equation_image(doc, "eq_td_dqn")
     add_body(
         doc,
         "Một hạn chế kinh điển của Standard DQN là overestimation bias — hiện tượng phép toán max dùng cùng một mạng "
         "để vừa chọn hành động vừa đánh giá giá trị làm nảy sinh sai lệch dương khi ước lượng Q còn nhiễu. Double DQN "
         "[3] khắc phục bằng cách tách hai vai trò: dùng online network θ để chọn hành động tốt nhất trong tập hợp lệ "
-        "A(s_{t+1}), sau đó dùng target network θ⁻ để ước lượng giá trị của đúng hành động đó:"
+        "A(s<sub>t+1</sub>), sau đó dùng target network θ<sup>−</sup> để ước lượng giá trị của đúng hành động đó:"
     )
-    add_formula(doc, "y_DDQN = r_t + γ · (1 − d_t) · Q(s_{t+1}, argmax_{a' ∈ A(s_{t+1})} Q(s_{t+1}, a'; θ); θ⁻)")
+    add_equation_image(doc, "eq_td_ddqn")
     add_body(
         doc,
-        "Cả hai biến thể đều tối thiểu hóa hàm mất mát L(θ) = E [ SmoothL1(y − Q(s_t, a_t; θ)) ]. Bảng 2.2 tóm tắt "
-        "trình tự 6 bước của vòng lặp huấn luyện DQN / Double DQN triển khai trong hệ thống."
+        "Cả hai biến thể đều tối thiểu hóa hàm mất mát Smooth L1 trên mini-batch rút từ replay buffer D:"
+    )
+    add_equation_image(doc, "eq_loss")
+    add_body(
+        doc,
+        "Bảng 2.2 tóm tắt trình tự 6 bước của vòng lặp huấn luyện DQN / Double DQN triển khai trong hệ thống."
     )
     add_styled_table(
         doc,
@@ -840,7 +880,8 @@ def generate_docx(data, out_path):
         "forgetting — mạng quên cách đối phó với các chiến lược cũ khi chạy theo lối chơi mới. Để xử lý, đề tài áp "
         "dụng cơ chế frozen snapshot pool — kho lưu định kỳ các bản sao trọng số đóng băng của chính agent (tối đa 20 "
         "snapshot). Ở mỗi chặng 250 ván, một đối thủ được chọn theo chế độ mixed (50 % bản mới nhất + 50 % ngẫu nhiên "
-        "các bản cũ), giữ cố định trọn chặng kèm nhiễu thăm dò nhỏ ε_opp = 0,05 nhằm duy trì độ đa dạng trạng thái."
+        "các bản cũ), giữ cố định trọn chặng kèm nhiễu thăm dò nhỏ ε<sub>opp</sub> = 0,05 nhằm duy trì độ đa dạng "
+        "trạng thái."
     )
 
     # ---------------- CHAPTER 3 ----------------
@@ -1418,6 +1459,10 @@ def generate_pdf(data, out_path):
         img = RLImage(str(path), width=width_cm * cm, height=width_cm * ratio_h_over_w * cm)
         return KeepTogether([Spacer(1, 3), img, Paragraph(cap, s_cap)])
 
+    def make_eq(eq_name):
+        img_path, w_cm, h_cm = equation_display_size_cm(eq_name, scale=0.76, max_width_cm=14.2)
+        return KeepTogether([Spacer(1, 2), RLImage(str(img_path), width=w_cm * cm, height=h_cm * cm), Spacer(1, 3)])
+
     def bul(lead, text):
         return Paragraph(f'<font color="#215483"><b>•</b></font>  <b>{lead}:</b> {text}', s_bul)
 
@@ -1501,7 +1546,7 @@ def generate_pdf(data, out_path):
         "policy cực đại hóa kỳ vọng của return G<sub>t</sub> — tổng reward chiết khấu theo discount factor γ:",
         s_body,
     ))
-    story.append(Paragraph("G<sub>t</sub> = r<sub>t</sub> + γ · r<sub>t+1</sub> + γ<sup>2</sup> · r<sub>t+2</sub> + ... = Σ<sub>k=0..T−t−1</sub> γ<sup>k</sup> · r<sub>t+k</sub>", s_form))
+    story.append(make_eq("eq_return"))
     story.append(Paragraph(
         "Poker là zero-sum Imperfect-Information Game (tổng lợi ích hai bên bằng 0 và bài đối thủ bị che). Khi giữ cố "
         "định đối thủ trong từng chặng, bài toán trở thành POMDP — agent chỉ nhận observation thay vì trạng thái đầy đủ "
@@ -1513,11 +1558,16 @@ def generate_pdf(data, out_path):
 
     story.append(Paragraph("2.3. Value-based RL và thuật toán Q-Learning", s_h2))
     story.append(Paragraph(
-        "Value-based RL ước lượng action-value function Q<sup>π</sup>(s, a) = E<sub>π</sub>[G<sub>t</sub> | s<sub>t</sub> = s, a<sub>t</sub> = a] "
-        "— kỳ vọng return khi thực hiện a tại s rồi đi theo policy π. Hàm tối ưu Q*(s, a) thỏa Bellman Optimality Equation:",
+        "Value-based RL ước lượng action-value function Q<sup>π</sup>(s, a) — kỳ vọng return khi thực hiện a tại s "
+        "rồi đi theo policy π:",
         s_body,
     ))
-    story.append(Paragraph("Q*(s, a) = E [ r<sub>t</sub> + γ · max<sub>a'</sub> Q*(s<sub>t+1</sub>, a') | s<sub>t</sub> = s, a<sub>t</sub> = a ]", s_form))
+    story.append(make_eq("eq_q_pi"))
+    story.append(Paragraph(
+        "Hàm tối ưu Q*(s, a) thỏa Bellman Optimality Equation:",
+        s_body,
+    ))
+    story.append(make_eq("eq_bellman"))
     story.append(Paragraph(
         "Q-Learning là thuật toán off-policy Temporal-Difference (TD) learning học trực tiếp Q* không cần biết mô hình "
         "chuyển trạng thái P, cập nhật bảng Q với learning rate α và TD error δ<sub>t</sub> (sai lệch giữa ước lượng "
@@ -1525,7 +1575,7 @@ def generate_pdf(data, out_path):
         "ε) và exploitation (chọn hành động có Q cao nhất):",
         s_body,
     ))
-    story.append(Paragraph("Q(s<sub>t</sub>, a<sub>t</sub>) ← Q(s<sub>t</sub>, a<sub>t</sub>) + α · [ r<sub>t</sub> + γ · max<sub>a'</sub> Q(s<sub>t+1</sub>, a') − Q(s<sub>t</sub>, a<sub>t</sub>) ]", s_form))
+    story.append(make_eq("eq_qlearning"))
     story.append(Paragraph(
         "Vì tổ hợp lá bài và lịch sử cược trong Poker tạo ra không gian trạng thái quá lớn cho bảng rời rạc, tabular "
         "Q-Learning cần được thay bằng mạng nơ-ron sâu để xấp xỉ hàm Q.",
@@ -1543,13 +1593,23 @@ def generate_pdf(data, out_path):
     story.append(bul("Legal-action masking", "Gán −∞ cho hành động ngoài A(s) khi lấy argmax và khi tính TD target; gán thành phần bootstrap bằng 0 ở terminal state (d<sub>t</sub> = 1)."))
     story.append(bul("Smooth L1 Loss và Gradient Clipping", "Hạn chế tác động từ các mẫu có TD error lớn do phương sai cao của Poker."))
     story.append(Paragraph(
+        "Với Standard DQN [2], hành động tham lam và TD target có legal-action masking được tính như sau:",
+        s_body,
+    ))
+    story.append(make_eq("eq_greedy_mask"))
+    story.append(make_eq("eq_td_dqn"))
+    story.append(Paragraph(
         "Để giảm overestimation bias — sai lệch dương của phép max trong Standard DQN khi ước lượng Q còn nhiễu — "
         "Double DQN [3] tách bước chọn hành động tối ưu (dùng online network θ) khỏi bước đánh giá giá trị (dùng "
         "target network θ<sup>−</sup>):",
         s_body,
     ))
-    story.append(Paragraph("y<sub>DQN</sub> = r<sub>t</sub> + γ · (1 − d<sub>t</sub>) · max<sub>a' in A(s<sub>t+1</sub>)</sub> Q(s<sub>t+1</sub>, a'; θ<sup>−</sup>)", s_form))
-    story.append(Paragraph("y<sub>DDQN</sub> = r<sub>t</sub> + γ · (1 − d<sub>t</sub>) · Q(s<sub>t+1</sub>, argmax<sub>a' in A(s<sub>t+1</sub>)</sub> Q(s<sub>t+1</sub>, a'; θ); θ<sup>−</sup>)", s_form))
+    story.append(make_eq("eq_td_ddqn"))
+    story.append(Paragraph(
+        "Cả hai biến thể tối thiểu hóa hàm mất mát Smooth L1 trên mini-batch rút từ replay buffer D:",
+        s_body,
+    ))
+    story.append(make_eq("eq_loss"))
     story.append(make_table(
         ["Giai đoạn", "Thao tác trong vòng lặp huấn luyện DQN / Double DQN"],
         data["dqn_steps_rows"],
