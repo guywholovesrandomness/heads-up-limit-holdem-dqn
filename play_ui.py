@@ -577,7 +577,6 @@ HTML_PAGE = """<!DOCTYPE html>
     <header>
       <div class="title-block">
         <h1>Heads-up Limit Texas Hold'em — RL Poker Simulator</h1>
-        <p>Project 1 • SVTH: Tạ Đình Quốc • GVHD: Ths. Vũ Đức Vượng • 1 BB = 2 chip ảo • Tối đa 4 raise/vòng</p>
       </div>
       <div class="controls">
         <select id="opponentSelect" title="Chọn đối thủ AI"></select>
