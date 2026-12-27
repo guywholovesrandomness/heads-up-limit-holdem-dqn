@@ -3,3 +3,19 @@ __pycache__/
 *.pyc
 .DS_Store
 *.tmp
+
+# Local reports, proposal, figures, and helper generation scripts
+*.docx
+*.pdf
+figures/
+render_equations.py
+plot_results.py
+plot_final_results.py
+generate_report_week2.py
+generate_final_report.py
+
+# Internal notes and intermediate training checkpoints
+AGENTS.md
+PROGRESS.md
+models/selfplay_snapshots/
+models/*_best_val.pt

@@ -16,8 +16,8 @@ This project implements and evaluates Deep Q-Network (DQN) agents for **Heads-up
 - `heldout_opponents.py`: Five unseen held-out opponents (`tight_passive`, `tight_aggressive`, `loose_passive`, `loose_aggressive`, `mixed_strength`) using strictly observable state (`raw_obs`) and zero free-folds.
 - `evaluate.py`, `evaluate_models.py`, `evaluate_heldout.py`: Paired-deal seat-swapping evaluation suites reporting `BB/100`, sample SD across seeds, win rate, action distributions, and free-fold diagnostics.
 - `play_ui.py`: Zero-dependency local web interface (`http.server` + HTML/CSS/JS) to play Heads-up Limit Texas Hold'em directly against `dqn_selfplay`, `dqn_fixed`, or any baseline/held-out opponent, with post-hand Q-value inspection.
-- `plot_results.py`, `plot_final_results.py`: Publication-quality figure generation scripts (`figures/`).
-- `generate_report_week2.py`, `generate_final_report.py`: Reproducible DOCX/PDF report generators (`Bao_cao_tong_ket_Project1_Ta_Dinh_Quoc.docx` / `.pdf`).
+- `models/`: Trained PyTorch checkpoints (`dqn_fixed.pt`, `dqn_selfplay.pt`) ready for evaluation and interactive play.
+- `logs/`, `ket_qua_tuan_*.json`: Reproducible training logs, hyperparameter tuning results, and paired-deal evaluation outputs.
 - `test_week1.py`, `test_dqn.py`, `test_week4.py`: 25 automated `unittest` tests covering rules, masking, no hidden-information leakage, training/evaluation repeatability, held-out opponents, and UI HTTP API.
 
 ## Setup
